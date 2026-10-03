@@ -1,6 +1,8 @@
 CREATE TABLE IF NOT EXISTS animals (
       registration_number TEXT PRIMARY KEY NOT NULL,
-      weight REAL NOT NULL CHECK (weight > 0)
+      arrival_date TEXT NOT NULL,
+      weight REAL NOT NULL CHECK (weight > 0),
+      origin TEXT NOT NULL
   );
 
   CREATE TABLE IF NOT EXISTS trays (

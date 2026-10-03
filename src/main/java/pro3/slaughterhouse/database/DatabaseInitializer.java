@@ -30,7 +30,7 @@ public class DatabaseInitializer {
                 version = result.getInt(1);
             }
 
-            if (version == 1) {
+            if (version == 2) {
                 return;
             }
 
@@ -43,7 +43,7 @@ public class DatabaseInitializer {
             try {
                 executeScript(connection, "schema.sql");
                 executeScript(connection, "seed.sql");
-                statement.execute("PRAGMA user_version = 1");
+                statement.execute("PRAGMA user_version = 2");
 
                 connection.commit();
             } catch (IOException | SQLException exception) {

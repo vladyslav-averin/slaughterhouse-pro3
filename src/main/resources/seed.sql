@@ -1,6 +1,8 @@
-INSERT INTO animals (registration_number, weight) VALUES
-      ('A001', 100),
-      ('A002', 120);
+INSERT INTO animals (
+    registration_number, arrival_date, weight, origin
+) VALUES
+      ('A001', '2026-10-01', 100, 'Farm A'),
+      ('A002', '2026-10-02', 120, 'Farm B');
 
   INSERT INTO trays (tray_number, maximum_weight) VALUES
       ('T001', 20),
