@@ -1,12 +1,31 @@
 package pro3.slaughterhouse.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
+import jakarta.persistence.CheckConstraint;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+import jakarta.persistence.Table;
+import jakarta.persistence.Version;
+
 import java.time.LocalDate;
 
+@Entity
+@Table(name = "animals")
 public class Animal {
+    @Id
     private String registrationNumber;
+    @Column(nullable = false)
     private LocalDate arrivalDate;
+    @Column(nullable = false, check = @CheckConstraint(constraint = "weight > 0"))
     private double weight;
+    @Column(nullable = false)
     private String origin;
+
+    // A new registration has an assigned number and a null version, so save() inserts it.
+    @Version
+    @JsonIgnore
+    private Long version;
 
     public Animal() {
     }

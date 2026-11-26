@@ -1,18 +1,38 @@
 package pro3.slaughterhouse.service;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import pro3.slaughterhouse.model.Animal;
+import pro3.slaughterhouse.repository.AnimalRepository;
 
-import java.sql.SQLException;
 import java.time.LocalDate;
 import java.util.List;
 
-public interface AnimalService {
-    void addAnimal(Animal animal) throws SQLException;
+@Service
+public class AnimalService {
+    private final AnimalRepository animals;
 
-    Animal getAnimalByRegistrationNumber(String registrationNumber)
-            throws SQLException;
+    public AnimalService(AnimalRepository animals) {
+        this.animals = animals;
+    }
 
-    List<Animal> getAnimalsByDate(LocalDate date) throws SQLException;
+    public void addAnimal(Animal animal) {
+        if (animals.existsById(animal.getRegistrationNumber())) {
+            throw new ResponseStatusException(HttpStatus.CONFLICT, "Animal already registered");
+        }
+        animals.save(animal);
+    }
 
-    List<Animal> getAnimalsByOrigin(String origin) throws SQLException;
+    public Animal getAnimalByRegistrationNumber(String registrationNumber) {
+        return animals.findById(registrationNumber).orElse(null);
+    }
+
+    public List<Animal> getAnimalsByDate(LocalDate date) {
+        return animals.findByArrivalDate(date);
+    }
+
+    public List<Animal> getAnimalsByOrigin(String origin) {
+        return animals.findByOrigin(origin);
+    }
 }

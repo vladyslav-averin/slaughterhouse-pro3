@@ -2,23 +2,23 @@ package pro3.slaughterhouse.service;
 
 import io.grpc.Status;
 import io.grpc.stub.StreamObserver;
+import org.springframework.dao.DataAccessException;
 import org.springframework.grpc.server.service.GrpcService;
 import pro3.slaughterhouse.grpc.GetAnimalsForProductRequest;
 import pro3.slaughterhouse.grpc.GetAnimalsForProductResponse;
 import pro3.slaughterhouse.grpc.GetProductsForAnimalRequest;
 import pro3.slaughterhouse.grpc.GetProductsForAnimalResponse;
 import pro3.slaughterhouse.grpc.TraceabilityServiceGrpc;
-
-import java.sql.SQLException;
+import pro3.slaughterhouse.repository.ProductRepository;
 
 @GrpcService
 public class GrpcTraceabilityServer
         extends TraceabilityServiceGrpc.TraceabilityServiceImplBase {
 
-    private final TraceabilityService traceabilityService;
+    private final ProductRepository products;
 
-    public GrpcTraceabilityServer(TraceabilityService traceabilityService) {
-        this.traceabilityService = traceabilityService;
+    public GrpcTraceabilityServer(ProductRepository products) {
+        this.products = products;
     }
 
     @Override
@@ -38,7 +38,7 @@ public class GrpcTraceabilityServer
         }
 
         try {
-            var animals = traceabilityService.getAnimalsForProduct(productNumber);
+            var animals = products.findAnimalsForProduct(productNumber);
 
             var response = GetAnimalsForProductResponse.newBuilder()
                     .addAllAnimalRegistrationNumbers(animals)
@@ -46,7 +46,7 @@ public class GrpcTraceabilityServer
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-        } catch (SQLException exception) {
+        } catch (DataAccessException exception) {
             responseObserver.onError(
                     Status.INTERNAL
                             .withDescription("Could not read traceability data")
@@ -73,15 +73,15 @@ public class GrpcTraceabilityServer
         }
 
         try {
-            var products = traceabilityService.getProductsForAnimal(animalNumber);
+            var productNumbers = products.findProductsForAnimal(animalNumber);
 
             var response = GetProductsForAnimalResponse.newBuilder()
-                    .addAllProductRegistrationNumbers(products)
+                    .addAllProductRegistrationNumbers(productNumbers)
                     .build();
 
             responseObserver.onNext(response);
             responseObserver.onCompleted();
-        } catch (SQLException exception) {
+        } catch (DataAccessException exception) {
             responseObserver.onError(
                     Status.INTERNAL
                             .withDescription("Could not read traceability data")
